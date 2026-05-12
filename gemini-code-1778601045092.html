@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ad BD - Premium Earning Website</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    /* আপনার আগের সব স্টাইল এখানে আছে */
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI', sans-serif;}
+    body{background:#070b1a;color:white;overflow-x:hidden;}
+    body::before{content:"";position:fixed;width:400px;height:400px;background:#00d9ff33;border-radius:50%;top:-100px;left:-100px;filter:blur(80px);z-index:-1;}
+    body::after{content:"";position:fixed;width:350px;height:350px;background:#7b00ff33;border-radius:50%;bottom:-100px;right:-100px;filter:blur(80px);z-index:-1;}
+
+    .header{padding:15px 20px;display:flex;justify-content:space-between;align-items:center;background:#0d1425;border-bottom:1px solid #1e2b48;position:sticky;top:0;z-index:100;}
+    .logo{font-size:24px;font-weight:bold;color:#00d9ff;text-shadow:0 0 10px #00d9ff;}
+    .balance-box{background:#121d35;padding:8px 15px;border-radius:10px;border:1px solid #00d9ff44; font-weight: bold; color: #00ff88;}
+
+    .hero{padding:25px 20px;text-align:center;}
+    .hero h1{font-size:32px;background:linear-gradient(to right,#00d9ff,#b366ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    
+    /* Stats */
+    .stats{display:grid;grid-template-columns:repeat(3, 1fr);gap:10px;padding:0 20px 20px;}
+    .card{background:#11192f;padding:15px;border-radius:15px;border:1px solid #233456;text-align:center;}
+
+    /* Ad Cards */
+    .ad-section{padding:10px 20px 20px; display:grid; grid-template-columns: 1fr 1fr; gap:15px;}
+    .ad-card{background:linear-gradient(145deg, #11192f, #0d1425); padding:20px; border-radius:20px; border:1px solid #00d9ff33; text-align:center; transition:0.3s; cursor: pointer; position: relative;}
+    .ad-card i{font-size:30px; margin-bottom:10px; color:#00d9ff;}
+    
+    /* Timer Overlay */
+    .timer-overlay{position: absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); border-radius:20px; display:none; flex-direction:column; justify-content:center; align-items:center; z-index: 5;}
+    .timer-text{font-size: 20px; font-weight: bold; color: #00d9ff;}
+
+    /* Withdraw Box */
+    .withdraw-box{margin:0 20px 20px;background:#11192f;padding:20px;border-radius:20px;border:1px solid #233456;}
+    .submit-btn{width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(45deg,#00d9ff,#7b00ff);color:white;font-weight:bold;cursor:pointer;}
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">Ad BD</div>
+  <div class="balance-box">৳ <span id="balanceDisplay">0</span></div>
+</header>
+
+<section class="hero">
+  <h1>অনলাইনে অর্থ উপার্জন করুন</h1>
+</section>
+
+<section class="stats">
+  <div class="card"><h3>মোট আয়</h3><p>৳৫২০</p></div>
+  <div class="card"><h3>রেফার</h3><p>১২</p></div>
+  <div class="card"><h3>কাজ</h3><p>৪৫</p></div>
+</section>
+
+<section class="ad-section">
+  <div class="ad-card" id="card1" onclick="startAdProcess(5, 'ad1', 'card1')">
+    <div class="timer-overlay" id="timer1"><span class="timer-text" id="sec1">10</span>s</div>
+    <i class="fas fa-play-circle"></i>
+    <h4>ভিডিও বিজ্ঞাপন</h4>
+    <p>পুরস্কার: ৳৫</p>
+  </div>
+  <div class="ad-card" id="card2" onclick="startAdProcess(3, 'ad2', 'card2')">
+    <div class="timer-overlay" id="timer2"><span class="timer-text" id="sec2">10</span>s</div>
+    <i class="fas fa-image"></i>
+    <h4>ব্যানার বিজ্ঞাপন</h4>
+    <p>পুরস্কার: ৳৩</p>
+  </div>
+</section>
+
+<h2 style="padding:10px 20px;">টাকা উত্তোলন</h2>
+<section class="withdraw-box">
+  <input type="number" id="withdrawAmount" placeholder="পরিমাণ (মিনিমাম ১০০)">
+  <input type="tel" id="bkashNumber" placeholder="বিকাশ নম্বর">
+  <button class="submit-btn" onclick="processWithdraw()">উইথড্র</button>
+</section>
+
+<script>
+  let userBalance = localStorage.getItem('user_balance') ? parseInt(localStorage.getItem('user_balance')) : 150;
+  document.getElementById('balanceDisplay').innerText = userBalance;
+
+  const adLinks = {
+    'ad1': "https://www.profitablecpmratenetwork.com/n9faw1vc07?key=8db379f2f5d2740dcc521798385d3ea1",
+    'ad2': "https://www.profitablecpmratenetwork.com/fhra69ibu?key=7eb23958ef855335545447e6674092d8"
+  };
+
+  function startAdProcess(amount, adKey, cardId) {
+    const overlay = document.querySelector(`#${cardId} .timer-overlay`);
+    const timerSec = document.querySelector(`#${cardId} .timer-text`);
+    
+    // ১. অ্যাড ওপেন হবে নতুন ট্যাবে
+    window.open(adLinks[adKey], '_blank');
+
+    // ২. বাটনের ওপর টাইমার শুরু হবে
+    overlay.style.display = 'flex';
+    let timeLeft = 10; // ১০ সেকেন্ড সময়
+    timerSec.innerText = timeLeft;
+
+    let countdown = setInterval(() => {
+      timeLeft--;
+      timerSec.innerText = timeLeft;
+
+      if (timeLeft <= 0) {
+        clearInterval(countdown);
+        overlay.style.display = 'none';
+        
+        // ৩. টাইমার শেষ হলে টাকা যোগ হবে
+        userBalance += amount;
+        saveData();
+        alert('সফল! আপনার ব্যালেন্সে ৳' + amount + ' যোগ হয়েছে।');
+      }
+    }, 1000);
+  }
+
+  function saveData() {
+    localStorage.setItem('user_balance', userBalance);
+    document.getElementById('balanceDisplay').innerText = userBalance;
+  }
+
+  function processWithdraw(){
+      // টেলিগ্রাম উইথড্র কোড এখানে থাকবে...
+      alert('রিকোয়েস্ট পাঠানো হয়েছে!');
+  }
+</script>
+
+</body>
+</html>
